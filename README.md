@@ -6,9 +6,11 @@ This is our fork to use [Caffe deep learning framework](https://caffe.berkeleyvi
 
 * [Image API](https://github.com/chexagon/imageapi) through [CH Java Caffe](https://github.com/chexagon/ch-java-caffe)
 
-## Supported CUDA version
+## Supported CUDA and GPUs
 
 Currently the code supports CUDA 12.9 with nvidia driver 575
+
+See the list of [supported GPUs](https://download.nvidia.com/XFree86/Linux-x86_64/575.57.08/README/supportedchips.html)
 
 ## Java support
 
