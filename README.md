@@ -4,8 +4,11 @@ This is our fork to use [Caffe deep learning framework](https://caffe.berkeleyvi
 
 ## Known uses 
 
-* [Image API](https://github.com/chexagon/imageapi)
-* [CH Java Caffe](https://github.com/chexagon/ch-java-caffe)
+* [Image API](https://github.com/chexagon/imageapi) through [CH Java Caffe](https://github.com/chexagon/ch-java-caffe)
+
+## Supported CUDA version
+
+Currently the code supports CUDA 12.9 with nvidia driver 575
 
 ## Java support
 
@@ -13,7 +16,7 @@ There's java support to talk to Caffe on [CH Java Caffe](https://github.com/chex
 
 ### Compiling
 
-This is for Ubuntu 24 on a G6 (x86_64) instance. You might need to adjust things in other systems
+This example is for Ubuntu 24 on x86_64 and arm64. You might need to adjust things in other systems
 
 #### Install requirements
 
@@ -25,11 +28,7 @@ sudo dpkg -i cuda-keyring_1.1-1_all.deb
 
 sudo apt update
 sudo DEBIAN_FRONTEND=noninteractive apt install -y \
- cuda-runtime-12-9\
  cuda-toolkit-12-9 \
- cuda-drivers \
- nvidia-cudnn \
- nvidia-cuda-toolkit \
  libgoogle-glog-dev \
  libprotobuf-dev \
  protobuf-compiler \
@@ -50,33 +49,31 @@ sudo DEBIAN_FRONTEND=noninteractive apt install -y \
 #### Compile Caffe C++ library (no python)
 
 ```
+CUDA_DIR=/usr/local/cuda
+
 # create caffe make config
 cat > Makefile.config << EOF
-    USE_CUDNN := 0
-    OPENCV_VERSION := 4
-    CUDA_DIR := /usr/local/cuda
-    CUDA_ARCH :=    -gencode arch=compute_75,code=sm_75 \\
-                    -gencode arch=compute_80,code=sm_80 \\
-                    -gencode arch=compute_86,code=sm_86 \\
-                    -gencode arch=compute_87,code=sm_87 \\
-                    -gencode arch=compute_89,code=sm_89 \\
-                    -gencode arch=compute_90,code=sm_90 \\
-                    -gencode arch=compute_100,code=sm_100
-    BLAS := open
+        USE_CUDNN := 0
+        USE_PKG_CONFIG := 1
 
-    INCLUDE_DIRS := /usr/local/include \\
-                    /usr/include/opencv4 \\
-                    /usr/include/hdf5/serial  \\
-                    /usr/lib/jvm/java-1.8.0-amazon-corretto/include \\
-                    /usr/lib/jvm/java-1.8.0-amazon-corretto/include/linux
+        OPENCV_VERSION := 4
+        BLAS := open
+                
+        CUDA_DIR := ${CUDA_DIR}
+        BUILD_DIR := build
+        
+        CUDA_ARCH := --gpu-architecture=all-major                        
 
-    LIBRARY_DIRS := /usr/local/lib \\
-                    /usr/lib \\
-                    /usr/lib/x86_64-linux-gnu \\
-                    /usr/lib/x86_64-linux-gnu/hdf5/serial
-                        
-    BUILD_DIR := build
-    Q ?= @
+        INCLUDE_DIRS := /usr/local/include \\
+                        /usr/include/opencv4 \\
+                        /usr/include/hdf5/serial  \\
+                        ${CUDA_DIR}/include
+        
+        LIBRARY_DIRS := /usr/local/lib \\
+                        /usr/lib \\
+                        /usr/lib/${ARCH}-linux-gnu \\
+                        /usr/lib/${ARCH}-linux-gnu/hdf5/serial                
+        Q ?= @
 EOF
 
 make lib
@@ -84,3 +81,13 @@ make lib
 # show compiled files
 ls build/lib/
 ```
+
+## Versioning
+
+The format is the standard Major.Minor.Revision where:
+
+* Major = Change this if you make incompatible API changes
+* Minor =  Change this if you add functionality in a backwards-compatible manner
+* Revision = Change this if you make backwards-compatible bug fixes
+
+Whenever making changes to the caffe library, make sure to update the C library Makefile with corresponding [Major](/Makefile#14), [Minor](/Makefile#15) and [Revision](/Makefile#16) values. 
